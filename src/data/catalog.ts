@@ -74,13 +74,13 @@ export interface AdPlatform {
 export const STORE_INFO = {
   name: 'Nonnies Collection',
   tagline: 'Your Everyday Glow, Hair & Beauty Destination in Nigeria',
-  address: 'No. 4 Chimia Avenue, Egini, Delta State, Nigeria',
-  shortAddress: '#4 Chimia Avenue, Egini, Delta State',
-  landmark: 'Egini Community, Udu LGA — near Warri & DSC Expressway, Delta State',
+  address: 'No 4 Chime Avenue, New Haven, Enugu, Enugu State, Nigeria',
+  shortAddress: 'No 4 Chime Avenue, New Haven, Enugu',
+  landmark: 'New Haven, Enugu North — along Chime Avenue, Enugu State',
   country: 'Nigeria',
   hours: 'Monday – Saturday, 8:30 AM – 7:30 PM WAT',
   sundayHours: 'Sunday, 1:00 PM – 6:30 PM WAT',
-  phoneDisplay: 'Visit #4 Chimia Avenue, Egini or Enquire via Beauty Bag',
+  phoneDisplay: 'Visit No 4 Chime Avenue, New Haven, Enugu or Enquire via Beauty Bag',
   pricingNote: 'In-store tags available now · Online price tags coming soon',
 };
 
@@ -88,8 +88,8 @@ export const STORE_PHOTOS: StorePhoto[] = [
   {
     id: 'photo-storefront-wide',
     src: '/assets/aistudio/1004345594_17ad954e.jpg',
-    title: 'Welcome to Nonnies Collection, Egini',
-    caption: 'Our vibrant storefront at #4 Chimia Avenue with colorful bath towels, Nivea skincare showcases, and fully stocked beauty counters.',
+    title: 'Welcome to Nonnies Collection, New Haven, Enugu',
+    caption: 'Our vibrant storefront at No 4 Chime Avenue, New Haven with colorful bath towels, Nivea skincare showcases, and fully stocked beauty counters.',
     section: 'Storefront Entrance',
   },
   {
@@ -137,7 +137,7 @@ export const STORE_PHOTOS: StorePhoto[] = [
   {
     id: 'photo-storefront-angle',
     src: '/assets/aistudio/1004345595_35944e76.jpg',
-    title: 'Inside the Egini Boutique',
+    title: 'Inside the New Haven, Enugu Boutique',
     caption: 'Warm, approachable neighbourhood service stocked from floor to ceiling with genuine everyday beauty essentials for Nigerian women and families.',
     section: 'Boutique View',
   },
@@ -462,7 +462,7 @@ export const PRODUCTS: Product[] = [
     imagePosition: 'object-top',
     shortDesc: 'Soft, lightweight, pre-stretched Lush extensions in trending Nigerian color blends.',
     description:
-      'Loved by stylists across Delta State and nationwide for its silky texture and zero-tangle parting. Perfect for fast salon braiding and protective styling.',
+      'Loved by stylists across Enugu State and nationwide for its silky texture and zero-tangle parting. Perfect for fast salon braiding and protective styling.',
     bestFor: ['Pre-stretched fast braiding', 'Cornrows & stitch braids', 'Sensitive scalps'],
     keyBenefits: [
       'Feather-soft texture that feels gentle on fingers and neck',
@@ -770,7 +770,7 @@ export const PRODUCTS: Product[] = [
     imagePosition: 'object-center',
     shortDesc: 'Crisp, elegant white floral and warm musk fragrance with magnetic staying power.',
     description:
-      'A crowd-favorite statement perfume in our Egini glass cabinet! Opens with fresh bergamot and white florals before settling into a clean, luxurious amber-musk trail that turns heads.',
+      'A crowd-favorite statement perfume in our New Haven glass cabinet! Opens with fresh bergamot and white florals before settling into a clean, luxurious amber-musk trail that turns heads.',
     bestFor: ['Everyday luxury signature scent', 'Church, office & special events', 'Gift boxes'],
     keyBenefits: [
       'Long-lasting Eau de Parfum concentration',
@@ -974,30 +974,32 @@ export const PRODUCTS: Product[] = [
 
 export const NIGERIA_ZONES: NigeriaZone[] = [
   {
-    id: 'south-south',
-    name: 'South-South (Flagship Home)',
+    id: 'south-east',
+    name: 'South-East (Flagship Home)',
     flagship: true,
-    states: ['Delta', 'Rivers', 'Edo', 'Akwa Ibom', 'Cross River', 'Bayelsa'],
+    states: ['Enugu', 'Anambra', 'Imo', 'Abia', 'Ebonyi'],
     keyCities: [
-      { name: 'Warri, Delta State', searchQuery: 'Warri, Delta State, Nigeria' },
-      { name: 'Asaba, Delta State', searchQuery: 'Asaba, Delta State, Nigeria' },
-      { name: 'Benin City, Edo State', searchQuery: 'Benin City, Edo State, Nigeria' },
-      { name: 'Port Harcourt, Rivers', searchQuery: 'Port Harcourt, Rivers State, Nigeria' },
+      { name: 'Independence Layout, Enugu', searchQuery: 'Independence Layout, Enugu, Nigeria' },
+      { name: 'Nsukka, Enugu State', searchQuery: 'Nsukka, Enugu State, Nigeria' },
+      { name: 'Awka, Anambra State', searchQuery: 'Awka, Anambra State, Nigeria' },
+      { name: 'Onitsha, Anambra State', searchQuery: 'Onitsha, Anambra State, Nigeria' },
+      { name: 'Owerri, Imo State', searchQuery: 'Owerri, Imo State, Nigeria' },
     ],
-    deliveryPhase: 'Phase 1 — Same-Day & Next-Day Launch First (Egini, Warri, Udu, Effurun, Asaba)',
-    beautyFocus: 'Humidity-proof edge control, Sebamed sensitive care, Darling braids & long-lasting Ouds',
+    deliveryPhase: 'Phase 1 — Same-Day & Next-Day Launch First (New Haven, GRA Enugu, Independence Layout, Nsukka, Awka)',
+    beautyFocus: 'Owambe glam lipsticks, X-Pression & Darling extensions, Sebamed sensitive care & signature perfumes',
   },
   {
-    id: 'south-east',
-    name: 'South-East',
-    states: ['Anambra', 'Enugu', 'Imo', 'Abia', 'Ebonyi'],
+    id: 'south-south',
+    name: 'South-South',
+    states: ['Rivers', 'Delta', 'Edo', 'Akwa Ibom', 'Cross River', 'Bayelsa'],
     keyCities: [
-      { name: 'Enugu', searchQuery: 'Enugu, Nigeria' },
-      { name: 'Onitsha, Anambra', searchQuery: 'Onitsha, Anambra State, Nigeria' },
-      { name: 'Owerri, Imo', searchQuery: 'Owerri, Imo State, Nigeria' },
+      { name: 'Port Harcourt, Rivers', searchQuery: 'Port Harcourt, Rivers State, Nigeria' },
+      { name: 'Asaba, Delta State', searchQuery: 'Asaba, Delta State, Nigeria' },
+      { name: 'Warri, Delta State', searchQuery: 'Warri, Delta State, Nigeria' },
+      { name: 'Benin City, Edo State', searchQuery: 'Benin City, Edo State, Nigeria' },
     ],
     deliveryPhase: 'Phase 1 — 1–2 Day Regional Waybill & Doorstep Rollout',
-    beautyFocus: 'Owambe glam lipsticks, X-Pression & Darling extensions, luxury Arabian & floral perfumes',
+    beautyFocus: 'Humidity-proof edge control, Sebamed sensitive care, Darling braids & long-lasting Ouds',
   },
   {
     id: 'south-west',
@@ -1052,26 +1054,26 @@ export const AD_PLATFORMS: AdPlatform[] = [
     name: 'Jiji.ng Health & Beauty',
     category: 'Nigerian Marketplace',
     reachLabel: '10M+ monthly Nigerian shoppers',
-    bestZones: 'All 36 States + FCT (Delta, Lagos, Abuja, Rivers)',
+    bestZones: 'All 36 States + FCT (Enugu, Lagos, Abuja, Rivers)',
     submitUrl: 'https://jiji.ng/health-and-beauty',
     description:
-      'Nigeria’s highest-intent classifieds marketplace where buyers actively search for Sebamed, Darling Superstar braids, perfumes, and skincare in Delta State and nationwide.',
-    recommendedAdHeadline: 'Original Sebamed, Darling 82" Braids & Perfumes — Nonnies Collection Egini, Delta',
+      'Nigeria’s highest-intent classifieds marketplace where buyers actively search for Sebamed, Darling Superstar braids, perfumes, and skincare in Enugu State and nationwide.',
+    recommendedAdHeadline: 'Original Sebamed, Darling 82" Braids & Perfumes — Nonnies Collection New Haven, Enugu',
     recommendedAdCopy:
-      'Stop buying fake skincare! Shop 100% genuine Sebamed pH 5.5, St. Ives, Dove, Mega Growth, ORS Olive Oil, Darling Superstar 82" attachments, 24K White perfume & Molped pads at Nonnies Collection, #4 Chimia Avenue, Egini, Delta State. Browse our full online catalog today!',
+      'Stop buying fake skincare! Shop 100% genuine Sebamed pH 5.5, St. Ives, Dove, Mega Growth, ORS Olive Oil, Darling Superstar 82" attachments, 24K White perfume & Molped pads at Nonnies Collection, No 4 Chime Avenue, New Haven, Enugu, Enugu State. Browse our full online catalog today!',
   },
   {
     id: 'bellanaija-style',
     name: 'BellaNaija & BellaNaija Style',
     category: 'Lifestyle Media',
     reachLabel: 'Premier Nigerian women’s beauty audience',
-    bestZones: 'South-West, South-South, South-East & Abuja',
+    bestZones: 'South-East, South-West, South-South & Abuja',
     submitUrl: 'https://www.bellanaija.com/advertise/',
     description:
       'Reach fashion-forward Nigerian women planning owambes, skincare glow-ups, and bridal beauty routines with editorial feature spotlights and sponsored banners.',
-    recommendedAdHeadline: 'Meet Nonnies Collection: Delta State’s Colorful One-Stop Beauty & Glow Boutique',
+    recommendedAdHeadline: 'Meet Nonnies Collection: Enugu’s Colorful One-Stop Beauty & Glow Boutique',
     recommendedAdCopy:
-      'From dermatologist-loved Sebamed and raw African Black Soap to Boho curls, 24-hour matte lips, and signature Oud scents — discover Nonnies Collection, the in-vogue Nigerian beauty shop with an AI Beauty Advisor that helps you pick the perfect product every time.',
+      'From dermatologist-loved Sebamed and raw African Black Soap to Boho curls, 24-hour matte lips, and signature Oud scents — discover Nonnies Collection at No 4 Chime Avenue, New Haven, Enugu, with an AI Beauty Advisor that helps you pick the perfect product every time.',
   },
   {
     id: 'nairaland-ads',
@@ -1084,31 +1086,31 @@ export const AD_PLATFORMS: AdPlatform[] = [
       'Targeted rectangular ad banners placed directly inside Nairaland’s Fashion, Romance, and Health sections for cost-effective clicks across every Nigerian state.',
     recommendedAdHeadline: 'Confused Between Skincare or Hair Products? Shop Nonnies Collection!',
     recommendedAdCopy:
-      'Nonnies Collection (#4 Chimia Avenue, Egini, Delta State) stocks authentic body washes, relaxers, Darling & X-Pression attachments, perfumes, pads & daily essentials. Use our free online Beauty Advisor to compare products before you buy!',
+      'Nonnies Collection (No 4 Chime Avenue, New Haven, Enugu, Enugu State) stocks authentic body washes, relaxers, Darling & X-Pression attachments, perfumes, pads & daily essentials. Use our free online Beauty Advisor to compare products before you buy!',
   },
   {
     id: 'pulse-nigeria',
     name: 'Pulse Nigeria Lifestyle & Deals',
     category: 'Lifestyle Media',
     reachLabel: 'Young urban Nigerian women & campus shoppers',
-    bestZones: 'Lagos, Warri, Port Harcourt, Enugu, Abuja, Kano',
+    bestZones: 'Enugu, Lagos, Port Harcourt, Awka, Abuja, Kano',
     submitUrl: 'https://www.pulse.ng/advertise',
     description:
       'Ideal for vibrant reels, carousel ads, and sponsored beauty shopping guides targeting university students, young professionals, and trend-conscious shoppers.',
     recommendedAdHeadline: 'Glow Smarter: 6 Beauty Must-Haves Trending at Nonnies Collection',
     recommendedAdCopy:
-      'Whether you need St. Ives citrus glow, Adorable Bouncy Curl for your next knotless braids, or Romantic May 24hr matte lips — explore Nonnies Collection online and visit us at #4 Chimia Avenue, Egini, Delta State.',
+      'Whether you need St. Ives citrus glow, Adorable Bouncy Curl for your next knotless braids, or Romantic May 24hr matte lips — explore Nonnies Collection online and visit us at No 4 Chime Avenue, New Haven, Enugu, Enugu State.',
   },
   {
     id: 'instagram-tiktok-naija',
     name: 'Instagram & TikTok Naija Beauty Reels',
     category: 'Social Broadcast',
     reachLabel: 'High-engagement visual discovery across Nigeria',
-    bestZones: 'Delta, Edo, Rivers, Lagos, Enugu, Abuja',
+    bestZones: 'Enugu, Anambra, Imo, Rivers, Lagos, Abuja',
     submitUrl: 'https://business.instagram.com/advertising',
     description:
-      'Showcase shelf tours, "Pack a Beauty Bag With Me" reels, and side-by-side product comparisons using real photos and short clips from #4 Chimia Avenue.',
-    recommendedAdHeadline: 'POV: You Found the Most Stocked Beauty Shop in Egini, Delta State ✨',
+      'Showcase shelf tours, "Pack a Beauty Bag With Me" reels, and side-by-side product comparisons using real photos and short clips from No 4 Chime Avenue, New Haven.',
+    recommendedAdHeadline: 'POV: You Found the Most Stocked Beauty Shop in New Haven, Enugu ✨',
     recommendedAdCopy:
       'Wall-to-wall Darling 82" Kanekalon, original Sebamed, 24K White Oud, Riggs Dynamo, Romantic May matte lips & everyday essentials! Tap the link in bio to explore Nonnies Collection & chat with our AI Beauty Advisor 24/7.',
   },
@@ -1117,11 +1119,11 @@ export const AD_PLATFORMS: AdPlatform[] = [
     name: 'Google Business Profile & Google Maps Ads',
     category: 'Local Discovery',
     reachLabel: 'High-intent "beauty shop near me" searches',
-    bestZones: 'Egini, Udu, Warri, Effurun, Ughelli & Delta State',
+    bestZones: 'New Haven, Independence Layout, GRA Enugu, Nsukka & Enugu State',
     submitUrl: 'https://business.google.com/',
     description:
-      'Capture women actively searching "cosmetics shop near me", "where to buy Sebamed in Warri", or "braiding hair Egini" with verified directions right to #4 Chimia Avenue.',
-    recommendedAdHeadline: 'Nonnies Collection — #4 Chimia Avenue, Egini, Delta State',
+      'Capture women actively searching "cosmetics shop near me", "where to buy Sebamed in Enugu", or "braiding hair New Haven" with verified directions right to No 4 Chime Avenue.',
+    recommendedAdHeadline: 'Nonnies Collection — No 4 Chime Avenue, New Haven, Enugu',
     recommendedAdCopy:
       'Open Mon–Sat 8:30 AM–7:30 PM & Sun 1:00 PM–6:30 PM. Genuine skincare, wigs, braiding attachments, perfumes, makeup, sanitary pads & daily care. Tap Directions on Google Maps!',
   },
@@ -1130,13 +1132,13 @@ export const AD_PLATFORMS: AdPlatform[] = [
     name: 'WhatsApp Business Status & Community Broadcast',
     category: 'Social Broadcast',
     reachLabel: 'Direct word-of-mouth across Nigerian contacts',
-    bestZones: 'South-South, South-East, South-West & North',
+    bestZones: 'South-East, South-South, South-West & North',
     submitUrl: 'https://business.whatsapp.com/',
     description:
       'Turn happy customers into evangelists! Share new shelf arrivals, restock alerts, and direct links to the Nonnies Collection website on WhatsApp Status & women’s groups.',
     recommendedAdHeadline: 'Fresh Restock Alert at Nonnies Collection! 💖',
     recommendedAdCopy:
-      'Sisters! Our new Nonnies Collection website is LIVE 🌸 Browse all our Sebamed skincare, Darling 82" attachments, Mega Growth & ORS relaxers, 24K White perfumes, matte lipsticks & Molped pads, compare products with our smart Beauty Advisor, and locate us easily at #4 Chimia Avenue, Egini!',
+      'Sisters! Our new Nonnies Collection website is LIVE 🌸 Browse all our Sebamed skincare, Darling 82" attachments, Mega Growth & ORS relaxers, 24K White perfumes, matte lipsticks & Molped pads, compare products with our smart Beauty Advisor, and locate us easily at No 4 Chime Avenue, New Haven, Enugu!',
   },
 ];
 

@@ -106,7 +106,7 @@ export function Footer() {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#D7B2C3]">
-          <p>© {new Date().getFullYear()} Nonnies Collection · Egini, Delta State, Nigeria.</p>
+          <p>© {new Date().getFullYear()} Nonnies Collection · New Haven, Enugu, Enugu State, Nigeria.</p>
           <p>Online price tags & nationwide checkout coming soon · No login needed to browse.</p>
         </div>
       </div>

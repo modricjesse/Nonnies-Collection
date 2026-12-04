@@ -7,7 +7,7 @@ import { StoreImage } from '../components/StoreImage';
 
 export function LocateUsPage() {
   const [selectedOrigin, setSelectedOrigin] = useState<string>('');
-  const [activeZoneId, setActiveZoneId] = useState<string>('south-south');
+  const [activeZoneId, setActiveZoneId] = useState<string>('south-east');
 
   const activeZone = NIGERIA_ZONES.find((z) => z.id === activeZoneId) ?? NIGERIA_ZONES[0];
 
@@ -18,11 +18,11 @@ export function LocateUsPage() {
         <div className="space-y-2 max-w-2xl">
           <p className="text-sm font-semibold text-[#C81E68]">Nigeria Store Locator</p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#23141C]">
-            Find Nonnies Collection in Egini, Delta State
+            Find Nonnies Collection in New Haven, Enugu
           </h1>
           <p className="text-sm sm:text-base text-[#5A424E]">
             Our interactive map is tailored exclusively for Nigeria. Pick your city or type your
-            Nigerian address to get live driving routes straight to #4 Chimia Avenue, Egini.
+            Nigerian address to get live driving routes straight to No 4 Chime Avenue, New Haven, Enugu.
           </p>
         </div>
 
@@ -30,7 +30,7 @@ export function LocateUsPage() {
           to="/delivery-coming-soon"
           className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FDF4F6] border border-[#EFE0E5] text-[#4A153B] hover:border-[#C81E68] hover:text-[#C81E68] text-sm font-semibold whitespace-nowrap"
         >
-          <span>Outside Delta? Join Delivery Waitlist</span>
+          <span>Outside Enugu? Join Delivery Waitlist</span>
         </Link>
       </div>
 
@@ -49,13 +49,13 @@ export function LocateUsPage() {
             <div className="aspect-[16/10] bg-[#FDF4F6]">
               <StoreImage
                 src="/assets/aistudio/1004345594_17ad954e.jpg"
-                alt="Storefront of Nonnies Collection at #4 Chimia Avenue, Egini, Delta State"
+                alt="Storefront of Nonnies Collection at No 4 Chime Avenue, New Haven, Enugu, Enugu State"
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="p-5 space-y-4">
               <div>
-                <p className="text-xs font-semibold text-[#C81E68]">Delta State Flagship</p>
+                <p className="text-xs font-semibold text-[#C81E68]">Enugu State Flagship</p>
                 <h2 className="font-display text-xl font-bold text-[#23141C] mt-0.5">
                   {STORE_INFO.name}
                 </h2>
@@ -94,7 +94,7 @@ export function LocateUsPage() {
                 Check Driving Distance in Nigeria
               </h3>
               <p className="text-xs text-[#664D59] mt-0.5">
-                Select a Nigerian geopolitical zone and tap a city to trace the route to Egini.
+                Select a Nigerian geopolitical zone and tap a city to trace the route to New Haven, Enugu.
               </p>
             </div>
 

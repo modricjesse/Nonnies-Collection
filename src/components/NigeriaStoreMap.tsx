@@ -20,7 +20,7 @@ const NIGERIA_BOUNDS: google.maps.LatLngBoundsLiteral = {
   east: 14.7,
 };
 
-// Initial country-level viewport centered over Nigeria until live Places lookup resolves Egini
+// Initial country-level viewport centered over Nigeria until live Places lookup resolves Enugu
 const NIGERIA_OVERVIEW_CENTER: google.maps.LatLngLiteral = {
   lat: 7.4,
   lng: 6.8,
@@ -82,7 +82,7 @@ function NigeriaMapInner({
     onOriginPlaceSelectedRef.current = onOriginPlaceSelected;
   });
 
-  // 1. Dynamically resolve #4 Chimia Avenue, Egini, Delta State via Places API (New)
+  // 1. Dynamically resolve No 4 Chime Avenue, New Haven, Enugu, Enugu State via Places API (New)
   useEffect(() => {
     if (!placesLib || !map || storeLookupStartedRef.current) return;
     storeLookupStartedRef.current = true;
@@ -91,9 +91,10 @@ function NigeriaMapInner({
 
     const resolveShop = async () => {
       const queries = [
-        'Nonnies Collection, 4 Chimia Avenue, Egini, Delta State, Nigeria',
-        '4 Chimia Avenue, Egini, Delta State, Nigeria',
-        'Egini, Delta State, Nigeria',
+        'Nonnies Collection, 4 Chime Avenue, New Haven, Enugu, Enugu State, Nigeria',
+        '4 Chime Avenue, New Haven, Enugu, Enugu State, Nigeria',
+        'Chime Avenue, New Haven, Enugu, Nigeria',
+        'New Haven, Enugu, Enugu State, Nigeria',
       ];
 
       try {
@@ -124,7 +125,7 @@ function NigeriaMapInner({
             return;
           }
         }
-        setStoreLookupError('Unable to locate the exact street pin right now. Zoom into Delta State to explore.');
+        setStoreLookupError('Unable to locate the exact street pin right now. Zoom into Enugu State to explore.');
         setStoreLookupState('error');
       } catch (err: unknown) {
         if (isQuotaError(err)) {
@@ -300,13 +301,13 @@ function NigeriaMapInner({
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FDF4F6] hover:bg-[#FAE6EE] text-[#C81E68] text-xs font-semibold transition-colors whitespace-nowrap"
           >
             <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Focus Egini Shop</span>
+            <span>Focus Enugu Shop</span>
           </button>
 
           <a
             href={
               storePlace?.googleMapsURI ??
-              'https://www.google.com/maps/search/?api=1&query=4+Chimia+Avenue+Egini+Delta+State+Nigeria'
+              'https://www.google.com/maps/search/?api=1&query=4+Chime+Avenue+New+Haven+Enugu+Enugu+State+Nigeria'
             }
             target="_blank"
             rel="noopener noreferrer"
@@ -324,7 +325,7 @@ function NigeriaMapInner({
           {routeLoading ? (
             <span className="inline-flex items-center gap-2 text-[#4A153B] font-medium">
               <Loader2 className="w-4 h-4 animate-spin text-[#C81E68]" aria-hidden="true" />
-              Calculating Nigerian driving route to #4 Chimia Avenue, Egini...
+              Calculating Nigerian driving route to No 4 Chime Avenue, New Haven, Enugu...
             </span>
           ) : routeSummary ? (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#23141C]">
@@ -349,7 +350,7 @@ function NigeriaMapInner({
         {storeLookupState === 'loading' && (
           <div className="absolute top-3 left-3 z-10 bg-white/95 border border-[#EFE0E5] rounded-xl px-3.5 py-2 text-xs font-medium text-[#4A153B] inline-flex items-center gap-2 shadow-sm">
             <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C81E68]" aria-hidden="true" />
-            <span>Pinning #4 Chimia Avenue, Egini, Delta State...</span>
+            <span>Pinning No 4 Chime Avenue, New Haven, Enugu...</span>
           </div>
         )}
 
@@ -421,13 +422,13 @@ export function NigeriaStoreMap({
           to view live turn-by-turn Nigerian directions here.
         </p>
         <a
-          href="https://www.google.com/maps/search/?api=1&query=4+Chimia+Avenue+Egini+Delta+State+Nigeria"
+          href="https://www.google.com/maps/search/?api=1&query=4+Chime+Avenue+New+Haven+Enugu+Enugu+State+Nigeria"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C81E68] text-white text-sm font-semibold"
         >
           <ExternalLink className="w-4 h-4" />
-          <span>Open #4 Chimia Avenue on Google Maps</span>
+          <span>Open No 4 Chime Avenue on Google Maps</span>
         </a>
       </div>
     );

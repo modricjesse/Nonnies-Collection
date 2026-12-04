@@ -90,7 +90,7 @@ export function ProductDetailPage() {
               {product.name}
             </h1>
             <p className="text-sm font-medium text-[#7A5E6C]">
-              In Stock at Egini Flagship · Online price tags coming soon
+              In Stock at New Haven, Enugu Flagship · Online price tags coming soon
             </p>
           </div>
 

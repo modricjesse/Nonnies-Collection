@@ -10,8 +10,8 @@ import {
 const INITIAL_FORM: WaitlistFormInput = {
   fullName: '',
   phone: '',
-  state: 'Delta',
-  zoneId: 'south-south',
+  state: 'Enugu',
+  zoneId: 'south-east',
   preferredDepartment: 'skincare',
 };
 
@@ -104,7 +104,7 @@ export function DeliveryWaitlistPage() {
           <div className="p-5 rounded-2xl bg-[#FDF5ED] border border-[#F3DFCC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <p className="font-display text-base font-bold text-[#23141C]">
-                In Delta State right now?
+                In Enugu State right now?
               </p>
               <p className="text-xs text-[#5A424E]">
                 Walk straight into {STORE_INFO.shortAddress} and pick up your Beauty Bag today.

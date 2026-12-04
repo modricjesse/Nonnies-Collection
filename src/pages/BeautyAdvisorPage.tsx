@@ -19,7 +19,7 @@ export function BeautyAdvisorPage() {
             </h1>
             <p className="text-sm sm:text-base text-[#5A424E] leading-relaxed">
               Our smart shopping assistant knows every skincare wash, braiding attachment, relaxer,
-              lipstick, perfume, and sanitary pad on our shelves in Egini, Delta State. Describe
+              lipstick, perfume, and sanitary pad on our shelves in New Haven, Enugu, Enugu State. Describe
               your skin type, hair texture, or occasion—or ask it to settle a 2-to-3 product debate!
             </p>
           </div>

@@ -50,7 +50,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </p>
 
         <p className="text-xs text-[#7A5E6C] mb-4">
-          Available in Egini store · Price tag coming soon
+          Available in Enugu store · Price tag coming soon
         </p>
 
         <div className="flex items-center gap-2 pt-3 border-t border-[#F4E8EC]">

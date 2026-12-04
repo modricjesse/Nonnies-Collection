@@ -33,7 +33,7 @@ export function HomePage() {
             {/* Left Copy Column */}
             <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
               <p className="text-sm font-semibold text-[#C81E68] tracking-wide">
-                Egini, Delta State · Beauty for Every Woman in Nigeria
+                New Haven, Enugu · Beauty for Every Woman in Nigeria
               </p>
 
               <h1 className="font-display text-[clamp(2.25rem,4.2vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-[#2D0E24]">
@@ -154,7 +154,7 @@ export function HomePage() {
                 {NIGERIA_ZONES.length} Zones
               </p>
               <p className="text-sm font-semibold text-[#23141C]">Built for All of Nigeria</p>
-              <p className="text-xs text-[#664D59] mt-0.5">Flagship in Egini, Delta State · Nationwide reach</p>
+              <p className="text-xs text-[#664D59] mt-0.5">Flagship in New Haven, Enugu · Nationwide reach</p>
             </div>
             <div>
               <p className="font-display text-2xl font-bold text-[#E25245]">24/7</p>
@@ -234,7 +234,7 @@ export function HomePage() {
           <div className="space-y-1.5">
             <p className="text-sm font-semibold text-[#C81E68]">Customer Favorites</p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#23141C]">
-              Trending on Our Egini Shelves Right Now
+              Trending on Our Enugu Shelves Right Now
             </h2>
           </div>
           <Link
@@ -314,7 +314,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 5. Visit Our Egini Flagship, Delivery Waitlist & Broadcast Hub */}
+      {/* 5. Visit Our Enugu Flagship, Delivery Waitlist & Broadcast Hub */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Card 1: Nigeria Store Map */}
@@ -322,20 +322,20 @@ export function HomePage() {
             <div className="aspect-[16/10] overflow-hidden bg-[#FDF4F6]">
               <StoreImage
                 src="/assets/aistudio/1004345594_17ad954e.jpg"
-                alt="Storefront entrance of Nonnies Collection at #4 Chimia Avenue, Egini"
+                alt="Storefront entrance of Nonnies Collection at No 4 Chime Avenue, New Haven, Enugu"
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-[#C81E68]">Visit Us in Delta State</p>
+                <p className="text-xs font-semibold text-[#C81E68]">Visit Us in Enugu State</p>
                 <h3 className="font-display text-2xl font-bold text-[#23141C]">
-                  Find #4 Chimia Avenue, Egini
+                  Find No 4 Chime Avenue, New Haven
                 </h3>
                 <p className="text-sm text-[#5A424E] leading-relaxed">
                   Use our Nigeria-focused interactive Google Map to get turn-by-turn driving
-                  directions straight to our doors from Warri, Asaba, Benin, Port Harcourt, Lagos,
-                  or Abuja.
+                  directions straight to our doors from Enugu, Awka, Onitsha, Owerri, Port
+                  Harcourt, Lagos, or Abuja.
                 </p>
               </div>
               <Link

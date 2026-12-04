@@ -54,12 +54,12 @@ test('buildCampaignUrl formats clean UTM tracking links for Nigerian ad networks
   const url = buildCampaignUrl({
     baseUrl: 'https://nonniescollection.ng/',
     platformId: 'bellanaija-style',
-    zoneId: 'south-south',
+    zoneId: 'south-east',
     campaignSlug: 'Detty December Glow!',
   });
   assert.equal(
     url,
-    'https://nonniescollection.ng/?utm_source=bellanaija-style&utm_medium=nigeria_broadcast&utm_campaign=detty-december-glow&utm_region=south-south'
+    'https://nonniescollection.ng/?utm_source=bellanaija-style&utm_medium=nigeria_broadcast&utm_campaign=detty-december-glow&utm_region=south-east'
   );
 });
 
@@ -79,8 +79,8 @@ test('validateWaitlistSubmission validates Nigerian phone numbers and required f
   const validLocal = validateWaitlistSubmission({
     fullName: 'Chidinma Okafor',
     phone: '0803 456 7890',
-    state: 'Delta',
-    zoneId: 'south-south',
+    state: 'Enugu',
+    zoneId: 'south-east',
     preferredDepartment: 'skincare',
   });
   assert.equal(validLocal.valid, true);

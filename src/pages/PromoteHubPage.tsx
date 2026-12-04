@@ -10,7 +10,7 @@ const FLYER_THEMES = [
     id: 'skincare-glow',
     label: 'Skincare & Glow',
     headline: 'Original Sebamed, Dove & St. Ives — Freshly Stocked!',
-    subtext: 'Zero fakes. Dermatologist-trusted body washes, baby care & African Black Soap at #4 Chimia Avenue, Egini, Delta State.',
+    subtext: 'Zero fakes. Dermatologist-trusted body washes, baby care & African Black Soap at No 4 Chime Avenue, New Haven, Enugu, Enugu State.',
     photo: '/assets/aistudio/1004345424_cbd45991.jpg',
     bgClass: 'from-[#C81E68] to-[#5E1442]',
   },
@@ -35,7 +35,7 @@ const FLYER_THEMES = [
 export function PromoteHubPage() {
   const { showToast } = useStore();
   const [selectedPlatformId, setSelectedPlatformId] = useState(AD_PLATFORMS[0].id);
-  const [selectedZoneId, setSelectedZoneId] = useState('south-south');
+  const [selectedZoneId, setSelectedZoneId] = useState('south-east');
   const [campaignName, setCampaignName] = useState('nigeria-glow-launch');
   const [storeBaseUrl, setStoreBaseUrl] = useState(() => {
     if (

@@ -14,7 +14,7 @@ export function AboutGalleryPage() {
       {/* Editorial Story Split */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
         <div className="lg:col-span-6 flex flex-col justify-center space-y-5">
-          <p className="text-sm font-semibold text-[#C81E68]">Our Story · Egini, Delta State</p>
+          <p className="text-sm font-semibold text-[#C81E68]">Our Story · New Haven, Enugu</p>
           <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#23141C] leading-tight">
             Born to Celebrate Everyday Nigerian Beauty Without Compromise.
           </h1>
@@ -27,8 +27,8 @@ export function AboutGalleryPage() {
           <p className="text-sm sm:text-base text-[#5A424E] leading-relaxed">
             Located at <span className="font-semibold text-[#23141C]">{STORE_INFO.address}</span>,
             our shelves are thoughtfully organized so you can discover everything for your crown,
-            skin, scent, and family in one effortless stop—whether you walk into our Egini boutique
-            or explore from across South-South, South-East, South-West, and Northern Nigeria.
+            skin, scent, and family in one effortless stop—whether you walk into our New Haven boutique
+            or explore from across South-East, South-South, South-West, and Northern Nigeria.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -37,7 +37,7 @@ export function AboutGalleryPage() {
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#C81E68] hover:bg-[#A01451] text-white text-sm font-semibold transition-colors"
             >
               <MapPin className="w-4 h-4" aria-hidden="true" />
-              <span>Visit #4 Chimia Avenue, Egini</span>
+              <span>Visit No 4 Chime Avenue, New Haven</span>
             </Link>
             <button
               type="button"
@@ -56,7 +56,7 @@ export function AboutGalleryPage() {
           <div className="rounded-2xl overflow-hidden bg-[#FDF4F6]">
             <StoreImage
               src="/assets/aistudio/1004345594_17ad954e.jpg"
-              alt="Nonnies Collection storefront in Egini, Delta State"
+              alt="Nonnies Collection storefront in New Haven, Enugu, Enugu State"
               className="w-full h-full object-cover"
             />
           </div>
@@ -76,7 +76,7 @@ export function AboutGalleryPage() {
           <div className="space-y-1">
             <p className="text-sm font-semibold text-[#C81E68]">Real Boutique Photography</p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#23141C]">
-              Tour Our Real Shelves in Egini, Delta State
+              Tour Our Real Shelves in New Haven, Enugu
             </h2>
           </div>
           <Link

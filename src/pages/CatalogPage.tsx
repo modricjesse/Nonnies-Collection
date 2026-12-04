@@ -33,7 +33,7 @@ export function CatalogPage() {
           </h1>
           <p className="text-sm sm:text-base text-[#5A424E]">
             Browse every skincare cleanser, braiding attachment, relaxer, perfume, matte lipstick,
-            and daily care staple stocked at #4 Chimia Avenue, Egini.
+            and daily care staple stocked at No 4 Chime Avenue, New Haven, Enugu.
           </p>
         </div>
 
