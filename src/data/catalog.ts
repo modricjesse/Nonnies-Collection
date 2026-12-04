@@ -137,9 +137,9 @@ export const STORE_PHOTOS: StorePhoto[] = [
   {
     id: 'photo-storefront-angle',
     src: '/assets/aistudio/1004345595_35944e76.jpg',
-    title: 'Inside the New Haven, Enugu Boutique',
+    title: 'Inside the New Haven, Enugu Beauty Shop',
     caption: 'Warm, approachable neighbourhood service stocked from floor to ceiling with genuine everyday beauty essentials for Nigerian women and families.',
-    section: 'Boutique View',
+    section: 'Beauty Shop View',
   },
 ];
 
@@ -1071,7 +1071,7 @@ export const AD_PLATFORMS: AdPlatform[] = [
     submitUrl: 'https://www.bellanaija.com/advertise/',
     description:
       'Reach fashion-forward Nigerian women planning owambes, skincare glow-ups, and bridal beauty routines with editorial feature spotlights and sponsored banners.',
-    recommendedAdHeadline: 'Meet Nonnies Collection: Enugu’s Colorful One-Stop Beauty & Glow Boutique',
+    recommendedAdHeadline: 'Meet Nonnies Collection: Enugu’s Colorful One-Stop Beauty Shop',
     recommendedAdCopy:
       'From dermatologist-loved Sebamed and raw African Black Soap to Boho curls, 24-hour matte lips, and signature Oud scents — discover Nonnies Collection at No 4 Chime Avenue, New Haven, Enugu, with an AI Beauty Advisor that helps you pick the perfect product every time.',
   },

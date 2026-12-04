@@ -27,7 +27,7 @@ export function AboutGalleryPage() {
           <p className="text-sm sm:text-base text-[#5A424E] leading-relaxed">
             Located at <span className="font-semibold text-[#23141C]">{STORE_INFO.address}</span>,
             our shelves are thoughtfully organized so you can discover everything for your crown,
-            skin, scent, and family in one effortless stop—whether you walk into our New Haven boutique
+            skin, scent, and family in one effortless stop—whether you walk into our New Haven beauty shop
             or explore from across South-East, South-South, South-West, and Northern Nigeria.
           </p>
 
@@ -74,7 +74,7 @@ export function AboutGalleryPage() {
       <section className="space-y-6 pt-8 border-t border-[#EFE0E5]">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-[#C81E68]">Real Boutique Photography</p>
+            <p className="text-sm font-semibold text-[#C81E68]">Real Beauty Shop Photography</p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#23141C]">
               Tour Our Real Shelves in New Haven, Enugu
             </h2>

@@ -37,7 +37,7 @@ export function HomePage() {
               </p>
 
               <h1 className="font-display text-[clamp(2.25rem,4.2vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-[#2D0E24]">
-                Every Shade of Glow, Hair &amp; Daily Beauty in One Colorful Boutique.
+                Every Shade of Glow, Hair &amp; Daily Care in One Colorful Beauty Shop.
               </h1>
 
               <p className="text-base sm:text-lg text-[#563C49] leading-relaxed max-w-xl">
