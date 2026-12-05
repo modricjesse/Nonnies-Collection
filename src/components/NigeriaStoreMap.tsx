@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   APIProvider,
   AdvancedMarker,
@@ -9,7 +9,15 @@ import {
   useMap,
   useMapsLibrary,
 } from '@vis.gl/react-google-maps';
-import { AlertCircle, ExternalLink, Loader2, MapPin, Navigation } from 'lucide-react';
+import {
+  AlertCircle,
+  ExternalLink,
+  Loader2,
+  LocateFixed,
+  MapPin,
+  Navigation,
+  Search,
+} from 'lucide-react';
 import { STORE_INFO } from '../data/catalog';
 
 // Bounding box restricted strictly to Nigeria (all 36 states + FCT)
@@ -33,9 +41,22 @@ interface ResolvedStorePlace {
   googleMapsURI?: string;
 }
 
+interface ResolvedOrigin {
+  label: string;
+  location?: google.maps.LatLngLiteral;
+}
+
 interface RouteSummary {
   distanceKm: string;
   durationLabel: string;
+}
+
+interface PredictionOption {
+  id: string;
+  mainText: string;
+  secondaryText: string;
+  fullText: string;
+  prediction: google.maps.places.PlacePrediction;
 }
 
 function isQuotaError(err: unknown): boolean {
@@ -45,6 +66,15 @@ function isQuotaError(err: unknown): boolean {
     msg.includes('OVER_QUERY_LIMIT') ||
     msg.includes('429') ||
     msg.includes('Quota')
+  );
+}
+
+function isInsideNigeria(lat: number, lng: number): boolean {
+  return (
+    lat >= NIGERIA_BOUNDS.south &&
+    lat <= NIGERIA_BOUNDS.north &&
+    lng >= NIGERIA_BOUNDS.west &&
+    lng <= NIGERIA_BOUNDS.east
   );
 }
 
@@ -67,15 +97,23 @@ function NigeriaMapInner({
   const [infoOpen, setInfoOpen] = useState(true);
   const [storeMarkerRef, storeMarker] = useAdvancedMarkerRef();
 
+  const [searchInput, setSearchInput] = useState('');
+  const [predictions, setPredictions] = useState<PredictionOption[]>([]);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [searchingOrigin, setSearchingOrigin] = useState(false);
+  const [locatingUser, setLocatingUser] = useState(false);
+  const [activeOrigin, setActiveOrigin] = useState<ResolvedOrigin | null>(null);
+
   const [routeSummary, setRouteSummary] = useState<RouteSummary | null>(null);
   const [routeLoading, setRouteLoading] = useState(false);
   const [routeError, setRouteError] = useState<string | null>(null);
-  const [customOriginAddress, setCustomOriginAddress] = useState<string>('');
 
   const storeLookupStartedRef = useRef(false);
   const polylinesRef = useRef<google.maps.Polyline[]>([]);
   const lastRouteKeyRef = useRef<string | null>(null);
-  const autocompleteContainerRef = useRef<HTMLDivElement>(null);
+  const sessionTokenRef = useRef<google.maps.places.AutocompleteSessionToken | null>(null);
+  const searchWrapperRef = useRef<HTMLDivElement>(null);
+  const suppressNextAutocompleteRef = useRef(false);
   const onOriginPlaceSelectedRef = useRef(onOriginPlaceSelected);
 
   useEffect(() => {
@@ -120,7 +158,7 @@ function NigeriaMapInner({
               googleMapsURI: match.googleMapsURI ?? undefined,
             });
             map.setCenter(loc);
-            map.setZoom(13);
+            map.setZoom(14);
             setStoreLookupState('ready');
             return;
           }
@@ -139,60 +177,239 @@ function NigeriaMapInner({
     void resolveShop();
   }, [placesLib, map]);
 
-  // 2. Mount PlaceAutocompleteElement imperatively (CF8) restricted to Nigeria
+  // Sync external city preset clicks into active origin and input field
   useEffect(() => {
-    if (!placesLib || !autocompleteContainerRef.current) return;
+    if (selectedOriginQuery) {
+      suppressNextAutocompleteRef.current = true;
+      setSearchInput(selectedOriginQuery);
+      setPredictions([]);
+      setSuggestionsOpen(false);
+      setActiveOrigin({ label: selectedOriginQuery });
+    }
+  }, [selectedOriginQuery]);
 
-    const container = autocompleteContainerRef.current;
-    container.innerHTML = '';
-
-    const autocomplete = new placesLib.PlaceAutocompleteElement({
-      includedRegionCodes: ['ng'],
-      locationRestriction: NIGERIA_BOUNDS,
-    });
-    autocomplete.style.width = '100%';
-    container.appendChild(autocomplete);
-
-    const handleSelect = (event: Event) => {
-      const selectEvent = event as google.maps.places.PlacePredictionSelectEvent;
-      const place = selectEvent.placePrediction?.toPlace();
-      if (!place) return;
-
-      void place
-        .fetchFields({ fields: ['displayName', 'formattedAddress', 'location'] })
-        .then(() => {
-          const label = place.formattedAddress || place.displayName || '';
-          if (label) {
-            setCustomOriginAddress(label);
-            onOriginPlaceSelectedRef.current(label);
-          }
-        })
-        .catch((err: unknown) => {
-          if (isQuotaError(err)) {
-            window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
-          }
-        });
-    };
-
-    autocomplete.addEventListener('gmp-select', handleSelect);
-
-    return () => {
-      autocomplete.removeEventListener('gmp-select', handleSelect);
-      container.innerHTML = '';
-    };
-  }, [placesLib]);
-
-  const activeOrigin = (customOriginAddress || selectedOriginQuery).trim();
-  const destLat = storePlace?.location.lat ?? null;
-  const destLng = storePlace?.location.lng ?? null;
-
-  // 3. Compute live driving route in Nigeria via modern Routes API (Route.computeRoutes)
+  // Close autocomplete suggestions when clicking outside search bar
   useEffect(() => {
-    if (!routesLib || !map || !activeOrigin || destLat === null || destLng === null) {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        searchWrapperRef.current &&
+        !searchWrapperRef.current.contains(event.target as Node)
+      ) {
+        setSuggestionsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  // 2. Debounced modern Places AutocompleteSuggestion restricted strictly to Nigeria
+  useEffect(() => {
+    if (!placesLib) return;
+    if (suppressNextAutocompleteRef.current) {
+      suppressNextAutocompleteRef.current = false;
       return;
     }
 
-    const requestKey = `${activeOrigin}->${destLat},${destLng}`;
+    const query = searchInput.trim();
+    if (query.length < 2) {
+      setPredictions([]);
+      setSuggestionsOpen(false);
+      return;
+    }
+
+    const timer = window.setTimeout(async () => {
+      try {
+        if (!sessionTokenRef.current) {
+          sessionTokenRef.current = new placesLib.AutocompleteSessionToken();
+        }
+
+        const { suggestions } =
+          await placesLib.AutocompleteSuggestion.fetchAutocompleteSuggestions({
+            input: query,
+            includedRegionCodes: ['ng'],
+            region: 'NG',
+            language: 'en',
+            sessionToken: sessionTokenRef.current,
+          });
+
+        const mapped: PredictionOption[] = suggestions
+          .map((s) => s.placePrediction)
+          .filter((p): p is google.maps.places.PlacePrediction => Boolean(p))
+          .slice(0, 5)
+          .map((prediction, index) => ({
+            id: prediction.placeId || `${index}`,
+            mainText: prediction.mainText?.text ?? prediction.text.text,
+            secondaryText: prediction.secondaryText?.text ?? 'Nigeria',
+            fullText: prediction.text.text,
+            prediction,
+          }));
+
+        setPredictions(mapped);
+        setSuggestionsOpen(mapped.length > 0);
+      } catch (err: unknown) {
+        if (isQuotaError(err)) {
+          window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+        }
+        setPredictions([]);
+      }
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [placesLib, searchInput]);
+
+  const handleSelectPrediction = useCallback(
+    async (option: PredictionOption) => {
+      suppressNextAutocompleteRef.current = true;
+      setSuggestionsOpen(false);
+      setPredictions([]);
+      setRouteError(null);
+      setSearchingOrigin(true);
+
+      try {
+        const place = option.prediction.toPlace();
+        await place.fetchFields({
+          fields: ['displayName', 'formattedAddress', 'location'],
+        });
+        sessionTokenRef.current = null;
+
+        const label = place.formattedAddress || option.fullText;
+        const loc = place.location
+          ? { lat: place.location.lat(), lng: place.location.lng() }
+          : undefined;
+
+        setSearchInput(label);
+        setActiveOrigin({ label, location: loc });
+        onOriginPlaceSelectedRef.current(label);
+      } catch (err: unknown) {
+        if (isQuotaError(err)) {
+          window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+        }
+        setSearchInput(option.fullText);
+        setActiveOrigin({ label: option.fullText });
+        onOriginPlaceSelectedRef.current(option.fullText);
+      } finally {
+        setSearchingOrigin(false);
+      }
+    },
+    []
+  );
+
+  // Explicit Search button / Enter key handler to resolve Nigerian starting point & trigger route
+  const handleSearchSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      const query = searchInput.trim();
+      if (!query) {
+        setRouteError('Please type your starting town, street, or city in Nigeria first.');
+        return;
+      }
+
+      setSuggestionsOpen(false);
+      setRouteError(null);
+
+      if (!placesLib) {
+        const fallbackQuery = query.toLowerCase().includes('nigeria')
+          ? query
+          : `${query}, Nigeria`;
+        setActiveOrigin({ label: fallbackQuery });
+        onOriginPlaceSelectedRef.current(fallbackQuery);
+        return;
+      }
+
+      setSearchingOrigin(true);
+      try {
+        const textQuery = query.toLowerCase().includes('nigeria')
+          ? query
+          : `${query}, Nigeria`;
+
+        const { places } = await placesLib.Place.searchByText({
+          textQuery,
+          fields: ['displayName', 'formattedAddress', 'location'],
+          region: 'NG',
+          locationBias: NIGERIA_BOUNDS,
+          maxResultCount: 1,
+        });
+
+        sessionTokenRef.current = null;
+        const match = places?.[0];
+        if (match?.location) {
+          const lat = match.location.lat();
+          const lng = match.location.lng();
+          if (!isInsideNigeria(lat, lng)) {
+            setRouteError('Nonnies Collection routes are restricted to locations within Nigeria.');
+            return;
+          }
+          const label = match.formattedAddress || match.displayName || textQuery;
+          suppressNextAutocompleteRef.current = true;
+          setSearchInput(label);
+          setActiveOrigin({ label, location: { lat, lng } });
+          onOriginPlaceSelectedRef.current(label);
+        } else {
+          setRouteError(`Could not find "${query}" in Nigeria. Try adding your state (e.g., "Nsukka, Enugu").`);
+        }
+      } catch (err: unknown) {
+        if (isQuotaError(err)) {
+          window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+        }
+        setRouteError('Unable to search that location right now. Please try a city preset on the right.');
+      } finally {
+        setSearchingOrigin(false);
+      }
+    },
+    [placesLib, searchInput]
+  );
+
+  // Connect current GPS location in Nigeria straight to Nonnies Collection
+  const handleUseCurrentLocation = useCallback(() => {
+    if (!navigator.geolocation) {
+      setRouteError('Location detection is not supported in this browser. Type your town and click Search.');
+      return;
+    }
+
+    setLocatingUser(true);
+    setRouteError(null);
+    setSuggestionsOpen(false);
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocatingUser(false);
+        const { latitude, longitude } = pos.coords;
+        if (!isInsideNigeria(latitude, longitude)) {
+          setRouteError(
+            'Your detected location appears outside Nigeria. Enter any Nigerian starting city and click Search.'
+          );
+          return;
+        }
+        suppressNextAutocompleteRef.current = true;
+        setSearchInput('My Current Location (Nigeria)');
+        setActiveOrigin({
+          label: 'Your Current Location',
+          location: { lat: latitude, lng: longitude },
+        });
+      },
+      () => {
+        setLocatingUser(false);
+        setRouteError('Could not access device location. Type your Nigerian street or city and click Search.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }, []);
+
+  const destLat = storePlace?.location.lat ?? null;
+  const destLng = storePlace?.location.lng ?? null;
+  const originKey = activeOrigin
+    ? activeOrigin.location
+      ? `${activeOrigin.location.lat.toFixed(5)},${activeOrigin.location.lng.toFixed(5)}`
+      : activeOrigin.label
+    : '';
+
+  // 3. Compute live driving route in Nigeria via modern Routes API (Route.computeRoutes)
+  useEffect(() => {
+    if (!routesLib || !map || !activeOrigin || !originKey || destLat === null || destLng === null) {
+      return;
+    }
+
+    const requestKey = `${originKey}->${destLat},${destLng}`;
     if (lastRouteKeyRef.current === requestKey) return;
 
     let cancelled = false;
@@ -203,7 +420,7 @@ function NigeriaMapInner({
     polylinesRef.current = [];
 
     const request: google.maps.routes.ComputeRoutesRequest = {
-      origin: activeOrigin,
+      origin: activeOrigin.location ?? activeOrigin.label,
       destination: { lat: destLat, lng: destLng },
       travelMode: 'DRIVING',
       fields: ['path', 'distanceMeters', 'durationMillis', 'viewport'],
@@ -258,13 +475,7 @@ function NigeriaMapInner({
     return () => {
       cancelled = true;
     };
-  }, [routesLib, map, activeOrigin, destLat, destLng]);
-
-  useEffect(() => {
-    if (selectedOriginQuery) {
-      setCustomOriginAddress('');
-    }
-  }, [selectedOriginQuery]);
+  }, [routesLib, map, activeOrigin, originKey, destLat, destLng]);
 
   useEffect(() => {
     return () => {
@@ -282,40 +493,129 @@ function NigeriaMapInner({
   }, [map, storePlace]);
 
   return (
-    <div className="space-y-4">
-      {/* Nigeria-restricted Search & Route Status Bar */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center bg-white border border-[#EFE0E5] rounded-2xl p-4">
-        <div className="md:col-span-7 space-y-1">
-          <p className="text-xs font-semibold text-[#4A153B]">
-            Search your starting point anywhere in Nigeria
-          </p>
-          <div
-            ref={autocompleteContainerRef}
-            className="min-h-[42px] rounded-xl overflow-hidden border border-[#E5CED7]"
-          />
-        </div>
-        <div className="md:col-span-5 flex flex-wrap items-center justify-between md:justify-end gap-2 pt-2 md:pt-5">
-          <button
-            type="button"
-            onClick={handleRecenterShop}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FDF4F6] hover:bg-[#FAE6EE] text-[#C81E68] text-xs font-semibold transition-colors whitespace-nowrap"
+    <div className="space-y-4 isolate">
+      {/* Nigeria-restricted Search & Route Control Card (kept below sticky Navbar z-50) */}
+      <div className="relative z-10 bg-white border border-[#EFE0E5] rounded-2xl p-4 space-y-3">
+        <form onSubmit={handleSearchSubmit} className="space-y-2">
+          <label
+            htmlFor="nigeria-origin-search"
+            className="block text-xs font-semibold text-[#4A153B]"
           >
-            <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Focus Enugu Shop</span>
-          </button>
+            Search your starting point anywhere in Nigeria to connect to Nonnies Collection
+          </label>
 
-          <a
-            href={
-              storePlace?.googleMapsURI ??
-              'https://www.google.com/maps/search/?api=1&query=4+Chime+Avenue+New+Haven+Enugu+Enugu+State+Nigeria'
-            }
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#C81E68] hover:bg-[#A01451] text-white text-xs font-semibold transition-colors whitespace-nowrap"
-          >
-            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Open in Google Maps</span>
-          </a>
+          <div ref={searchWrapperRef} className="relative flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1">
+              <Search
+                className="w-4 h-4 text-[#8C6A7B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                id="nigeria-origin-search"
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onFocus={() => {
+                  if (predictions.length > 0) setSuggestionsOpen(true);
+                }}
+                placeholder="Type your town, bus stop, or address (e.g. Nsukka, Awka, Lekki)..."
+                autoComplete="off"
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#FFFDFB] border border-[#E5CED7] text-sm text-[#23141C] placeholder:text-[#967787] focus:border-[#C81E68] focus:outline-none min-h-[44px]"
+              />
+
+              {/* Controlled Light-Themed Autocomplete Dropdown (stays cleanly under Header z-50) */}
+              {suggestionsOpen && predictions.length > 0 && (
+                <ul
+                  role="listbox"
+                  aria-label="Nigerian location suggestions"
+                  className="absolute left-0 right-0 top-full mt-1.5 z-20 bg-white border border-[#EFE0E5] rounded-xl shadow-lg overflow-hidden divide-y divide-[#F6EAEF]"
+                >
+                  {predictions.map((option) => (
+                    <li key={option.id}>
+                      <button
+                        type="button"
+                        onClick={() => void handleSelectPrediction(option)}
+                        className="w-full text-left px-3.5 py-2.5 hover:bg-[#FDF4F6] transition-colors flex items-start gap-2.5"
+                      >
+                        <MapPin
+                          className="w-4 h-4 text-[#C81E68] mt-0.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-xs sm:text-sm font-semibold text-[#23141C] truncate">
+                            {option.mainText}
+                          </p>
+                          <p className="text-[11px] text-[#664D59] truncate">
+                            {option.secondaryText}
+                          </p>
+                        </div>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="submit"
+                disabled={searchingOrigin || routeLoading}
+                className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#C81E68] hover:bg-[#A01451] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap min-h-[44px]"
+              >
+                {searchingOrigin ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Search className="w-4 h-4" aria-hidden="true" />
+                )}
+                <span>Search Route</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleUseCurrentLocation}
+                disabled={locatingUser}
+                title="Use your current GPS location in Nigeria"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#FDF4F6] hover:bg-[#FAE6EE] border border-[#E5CED7] text-[#4A153B] text-xs font-semibold transition-colors whitespace-nowrap min-h-[44px]"
+              >
+                {locatingUser ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-[#C81E68]" aria-hidden="true" />
+                ) : (
+                  <LocateFixed className="w-4 h-4 text-[#C81E68]" aria-hidden="true" />
+                )}
+                <span>My Location</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F6EAEF]">
+          <p className="text-[11px] text-[#664D59]">
+            Destination: <span className="font-semibold text-[#23141C]">{STORE_INFO.address}</span>
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleRecenterShop}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FDF4F6] hover:bg-[#FAE6EE] text-[#C81E68] text-xs font-semibold transition-colors whitespace-nowrap"
+            >
+              <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Focus Enugu Shop</span>
+            </button>
+
+            <a
+              href={
+                storePlace?.googleMapsURI ??
+                'https://www.google.com/maps/search/?api=1&query=4+Chime+Avenue+New+Haven+Enugu+Enugu+State+Nigeria'
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5CED7] hover:border-[#C81E68] text-[#4A153B] hover:text-[#C81E68] text-xs font-semibold transition-colors whitespace-nowrap"
+            >
+              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Open in Google Maps</span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -327,11 +627,11 @@ function NigeriaMapInner({
               <Loader2 className="w-4 h-4 animate-spin text-[#C81E68]" aria-hidden="true" />
               Calculating Nigerian driving route to No 4 Chime Avenue, New Haven, Enugu...
             </span>
-          ) : routeSummary ? (
+          ) : routeSummary && activeOrigin ? (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#23141C]">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#C81E68]">
                 <Navigation className="w-4 h-4" aria-hidden="true" />
-                Route from {activeOrigin}
+                Route from {activeOrigin.label} to Nonnies Collection
               </span>
               <span className="tabular-nums font-semibold">Distance: {routeSummary.distanceKm}</span>
               <span className="tabular-nums text-[#5A424E]">Est. Drive: {routeSummary.durationLabel}</span>
@@ -345,8 +645,8 @@ function NigeriaMapInner({
         </div>
       )}
 
-      {/* Explicit Sized Container for Google Map (CF2) */}
-      <div className="relative w-full h-[460px] lg:h-[540px] rounded-3xl overflow-hidden border border-[#EFE0E5] bg-[#FDF4F6]">
+      {/* Explicit Sized Container for Google Map (CF2), strictly below z-50 Navbar */}
+      <div className="relative z-0 w-full h-[460px] lg:h-[540px] rounded-3xl overflow-hidden border border-[#EFE0E5] bg-[#FDF4F6]">
         {storeLookupState === 'loading' && (
           <div className="absolute top-3 left-3 z-10 bg-white/95 border border-[#EFE0E5] rounded-xl px-3.5 py-2 text-xs font-medium text-[#4A153B] inline-flex items-center gap-2 shadow-sm">
             <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C81E68]" aria-hidden="true" />
@@ -377,6 +677,19 @@ function NigeriaMapInner({
               <Pin
                 background="#C81E68"
                 borderColor="#4A153B"
+                glyphColor="#FFFFFF"
+              />
+            </AdvancedMarker>
+          )}
+
+          {activeOrigin?.location && (
+            <AdvancedMarker
+              position={activeOrigin.location}
+              title={activeOrigin.label}
+            >
+              <Pin
+                background="#4A153B"
+                borderColor="#FFFFFF"
                 glyphColor="#FFFFFF"
               />
             </AdvancedMarker>

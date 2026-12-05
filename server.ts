@@ -73,6 +73,7 @@ app.post('/api/chat', async (req, res) => {
     const ai = new GoogleGenAI({
       apiKey,
       httpOptions: {
+        timeout: 20000,
         headers: {
           'User-Agent': 'aistudio-build',
         },
@@ -101,14 +102,40 @@ app.post('/api/chat', async (req, res) => {
       },
     ];
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
-      contents,
-      config: {
-        systemInstruction: BEAUTY_ADVISOR_INSTRUCTION,
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-      },
-    });
+    const callAdvisor = () =>
+      ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents,
+        config: {
+          systemInstruction: BEAUTY_ADVISOR_INSTRUCTION,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+      });
+
+    let response;
+    let lastErr: unknown;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        response = await callAdvisor();
+        break;
+      } catch (err: unknown) {
+        lastErr = err;
+        const msg = err instanceof Error ? err.message : String(err);
+        const status =
+          typeof err === 'object' && err !== null && 'status' in err
+            ? Number((err as { status?: number }).status)
+            : 500;
+        const retryable = status === 503 || status === 429 || msg.includes('timeout') || msg.includes('fetch');
+        if (!retryable || attempt === 1) {
+          throw err;
+        }
+        await new Promise((r) => setTimeout(r, 700 * (attempt + 1)));
+      }
+    }
+
+    if (!response) {
+      throw lastErr ?? new Error('Unable to reach Beauty Advisor.');
+    }
 
     const reply = response.text?.trim();
     if (!reply) {
@@ -141,9 +168,15 @@ app.post('/api/chat', async (req, res) => {
         ? 'API key issue detected. Please check your Gemini API key in Settings > Secrets.'
         : rawMessage.includes('429') || rawMessage.includes('RESOURCE_EXHAUSTED')
           ? 'The Beauty Advisor is receiving high traffic right now. Please try again in a moment.'
-          : 'Could not reach Nonnie’s Beauty Advisor right now. Please try again.',
+          : status === 503 || rawMessage.includes('503') || rawMessage.includes('UNAVAILABLE')
+            ? 'The Beauty Advisor is experiencing temporary high demand. Please send your message again.'
+            : 'Could not reach Nonnie’s Beauty Advisor right now. Please try again.',
     });
   }
+});
+
+app.all('/api/*', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
 });
 
 async function startServer() {

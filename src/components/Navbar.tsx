@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, ShoppingBag, X } from 'lucide-react';
 import { DEPARTMENTS } from '../data/catalog';
@@ -8,7 +8,13 @@ export function Navbar() {
   const { totalBagUnits, compareIds, setBagDrawerOpen } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [deptDropdownOpen, setDeptDropdownOpen] = useState(false);
+  const hoverOpenedAtRef = useRef<number>(0);
   const location = useLocation();
+
+  useEffect(() => {
+    setDeptDropdownOpen(false);
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   const isDepartmentRoute = DEPARTMENTS.some((d) => location.pathname === d.route);
 
@@ -20,7 +26,7 @@ export function Navbar() {
     }`;
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FFFDFB]/95 backdrop-blur-md border-b border-[#EFE0E5]">
+    <header className="sticky top-0 z-50 bg-[#FFFDFB]/95 backdrop-blur-md border-b border-[#EFE0E5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 lg:gap-8">
         {/* Zone 1: Single-element brand wordmark */}
         <Link
@@ -38,12 +44,24 @@ export function Navbar() {
         >
           <div
             className="relative"
-            onMouseEnter={() => setDeptDropdownOpen(true)}
+            onMouseEnter={() => {
+              if (!deptDropdownOpen) {
+                hoverOpenedAtRef.current = Date.now();
+              }
+              setDeptDropdownOpen(true);
+            }}
             onMouseLeave={() => setDeptDropdownOpen(false)}
           >
             <button
               type="button"
-              onClick={() => setDeptDropdownOpen((prev) => !prev)}
+              onClick={() => {
+                // If hover just opened the menu right before this click, keep it open
+                if (deptDropdownOpen && Date.now() - hoverOpenedAtRef.current < 400) {
+                  hoverOpenedAtRef.current = 0;
+                  return;
+                }
+                setDeptDropdownOpen((prev) => !prev);
+              }}
               aria-expanded={deptDropdownOpen}
               aria-haspopup="menu"
               className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-sm font-medium transition-colors duration-150 pb-0.5 border-b-2 ${

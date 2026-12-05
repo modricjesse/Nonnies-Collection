@@ -62,10 +62,14 @@ export function BeautyAdvisorChat({ mode, onClose }: BeautyAdvisorChatProps) {
     setError(null);
     setLoading(true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 35000);
+
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           message: trimmed,
           history: nextHistory,
@@ -73,13 +77,33 @@ export function BeautyAdvisorChat({ mode, onClose }: BeautyAdvisorChatProps) {
         }),
       });
 
-      const data = (await response.json()) as {
+      const rawText = await response.text();
+      let data: {
         reply?: string;
         suggestedProductIds?: string[];
         error?: string;
-      };
+      } | null = null;
 
-      if (!response.ok || !data.reply) {
+      try {
+        data = JSON.parse(rawText) as {
+          reply?: string;
+          suggestedProductIds?: string[];
+          error?: string;
+        };
+      } catch {
+        data = null;
+      }
+
+      if (!data) {
+        throw new Error(
+          response.status === 504 || response.status === 502 || response.status === 503
+            ? 'Nonnie’s Beauty Advisor timed out or is temporarily busy. Please try sending your question again.'
+            : 'Beauty Advisor service returned an unexpected response. Please try again in a moment.'
+        );
+      }
+
+      const replyText = data.reply;
+      if (!response.ok || !replyText) {
         throw new Error(data.error || 'Could not get a reply from Nonnie’s Beauty Advisor.');
       }
 
@@ -88,17 +112,22 @@ export function BeautyAdvisorChat({ mode, onClose }: BeautyAdvisorChatProps) {
         {
           id: `model-${Date.now()}`,
           role: 'model',
-          text: data.reply!,
+          text: replyText,
           suggestedProductIds: data.suggestedProductIds,
         },
       ]);
     } catch (err: unknown) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to connect to Nonnie’s Beauty Advisor right now.'
-      );
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setError('Beauty Advisor took too long to respond. Please tap send to try again.');
+      } else {
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to connect to Nonnie’s Beauty Advisor right now.'
+        );
+      }
     } finally {
+      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   };
